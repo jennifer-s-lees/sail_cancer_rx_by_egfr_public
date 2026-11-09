@@ -38,7 +38,9 @@ cohort6 <- cohort5 %>%
       TRUE ~ "Unknown")) %>% 
   mutate_at(.vars = vars(c(DT_TREAT_START_DT, RTSTART_DT, SURGDATE_OPER, DEATH_DT)),
             .funs = list(time = ~ as.numeric(. - MIX_DT))) %>% 
-  mutate(surv1y = if_else(DEATH_DT_time >= 365, 1L, 0L), 
+  mutate(death_yn = if_else(DEATH_DT == as.Date("2024-09-02"), 1, 0), 
+         fu_time = if_else(!is.na(DEATH_DT_time), DEATH_DT_time, as.numeric(as.Date("2024-09-02") - MIX_DT))/365.25, 
+         surv1y = if_else(DEATH_DT_time >= 365, 1L, 0L), 
          surv5y = if_else(DEATH_DT_time >= 1826, 1L, 0L)) %>% 
   mutate(sact = if_else(is.na(sact), 0, sact), 
          rtx = if_else(is.na(rtx), 0, rtx), 
@@ -85,7 +87,7 @@ cohort6 <- cohort5 %>%
   ungroup() %>% 
   select(ALF_PE, MIX_DT, SITE_CD, 
          age, age10, sex, sex_name, n_creat, scr, egfr, egfr10, ckd_cat, mm_count, n_cancers, 
-         sact, rtx, surg, surv1y, surv5y, any_tx, tx_smry, cancer_type, t_stage, n_stage, m_stage,
+         sact, rtx, surg, surv1y, surv5y, death_yn, fu_time, DEATH_DT, DEATH_DT_time, any_tx, tx_smry, cancer_type, t_stage, n_stage, m_stage,
          DT_TREAT_START_DT_time, RTSTART_DT_time, SURGDATE_OPER_time) 
 
 ## check for implausible cancers or small numbers
